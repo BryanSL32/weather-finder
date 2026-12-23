@@ -1,36 +1,78 @@
-# 🌦️ WeatherFinder
+# WeatherFinder 🌦️
+Aplikasi pemantau cuaca *real-time* yang dibangun menggunakan **React Native** dan **Expo**. Aplikasi ini memanfaatkan **Open-Meteo Geocoding & Forecast API** dengan fitur *debounce*, pembatalan request (`AbortController`), warna latar dinamis, riwayat pencarian, serta detail cuaca harian lengkap.
 
-Aplikasi pencarian informasi cuaca real-time berbasis **React Native + Expo (SDK 58)** yang memanfaatkan **Open-Meteo API** (tanpa API Key) serta menerapkan pola arsitektur modern seperti `useEffect`, *debouncing*, dan `AbortController`.
+## Identitas Pembuat
+- Nama : Bryan Stevenson Leonardo
+- Nim : 253303620006
+- Program Studi : Sistem Informasi
 
----
+## Fitur Utama
+- **Pencarian Kota Real-Time (Geocoding & Forecast API):** Mengubah nama kota menjadi koordinat menggunakan Open-Meteo Geocoding API lalu mengambil data cuaca terkini dari Forecast API.
+- **Debounce & AbortController:** Menunda request selama `500ms` saat pengguna mengetik dan membatalkan request sebelumnya secara otomatis untuk menghemat kuota jaringan serta mencegah *race condition*.
+- **Latar Belakang Dinamis (`getDynamicBackground`):** Warna latar aplikasi berubah secara otomatis menyesuaikan kondisi cuaca dan waktu siang/malam (biru langit saat cerah siang, abu-abu saat mendung/berawan, dan biru gelap saat malam hari).
+- **Indikator Siang / Malam:** Menampilkan *badge* khusus (`☀️ Siang Hari` / `🌙 Malam Hari`) berdasarkan properti `is_day` dari API.
+- **Mapping Kode Cuaca WMO:** Mengonversi 13 kode cuaca standar WMO menjadi label bahasa Indonesia dan emoji yang relevan (`Cerah`, `Berawan Sebagian`, `Mendung`, `Berkabut`, `Gerimis`, `Hujan`, hingga `Badai Petir`).
+- **Suhu Min / Maks Harian & Arah Mata Angin:** Menampilkan rentang suhu harian (`temperature_2m_min` & `temperature_2m_max`) serta konversi derajat angin (`0°–360°`) ke arah mata angin (`U`, `TL`, `T`, `TG`, `S`, `BD`, `B`, `BL`).
+- **Riwayat Pencarian (Maks. 5 Kota):** Menyimpan hingga 5 kota terakhir yang berhasil dicari dalam bentuk *chip* yang dapat diketuk ulang untuk melihat cuacanya secara instan.
+- **Tombol Perbarui Cuaca & Penanganan State Lengkap:** Mendukung *manual refresh* (`refreshTrigger`) serta menangani 4 kondisi UI secara rapi: *Loading*, *Error*, *Sukses*, dan *Kosong*.
 
-## ✨ Fitur Utama
+## Teknologi yang Digunakan
+- [React Native](https://reactnative.dev/)
+- [Expo](https://expo.dev/)
+- [Open-Meteo API](https://open-meteo.com/) (Geocoding & Weather Forecast API)
+- JavaScript
 
-### 🟢 Level 1 — Core Features
-* **Pencarian Kota Real-Time:** Input terkontrol (*controlled component*) dengan `useState`.
-* **Debounce 500ms:** Menggunakan `setTimeout` dan `clearTimeout` agar pemanggilan API hanya berjalan setelah pengguna berhenti mengetik (hemat kuota & mencegah layar berkedip).
-* **Integrasi 2-Langkah Open-Meteo API:**
-  1. **Geocoding API:** Mengonversi nama kota menjadi koordinat (`latitude` & `longitude`).
-  2. **Forecast API:** Mengambil data cuaca terkini dan harian berdasarkan koordinat.
-* **Anti Race-Condition:** Menggunakan `AbortController` di fungsi *cleanup* `useEffect` untuk membatalkan *request* lama jika input berubah cepat atau komponen di-*unmount*.
-* **4 Kondisi UI Lengkap:** Tampilan *Empty State* (petunjuk awal), *Loading Spinner*, *Error Card* (jika kota tidak ditemukan), dan *Result Card*.
-* **Mapping Kode Cuaca WMO:** Mengonversi 13 kode numerik cuaca menjadi label bahasa Indonesia dan emoji.
+## Struktur Folder
+```text
+weather-finder/
+├── .expo/
+├── assets/
+├── node_modules/
+├── .gitignore
+├── AGENTS.md
+├── App.js
+├── app.json
+├── index.js
+├── LICENSE
+├── package-lock.json
+└── package.json
+```
 
-### 🟡 Level 2 — Fitur Pengembangan
-1. **🧭 Arah & Kecepatan Angin:** Mengonversi nilai derajat `winddirection` (0°–360°) menjadi 8 arah mata angin (`U`, `TL`, `T`, `TG`, `S`, `BD`, `B`, `BL`) beserta kecepatan dalam `km/jam`.
-2. **🌙 Indikator Siang/Malam:** Membaca parameter `is_day` (`1` = Siang, `0` = Malam) untuk menampilkan *badge* waktu lokal di kota tujuan.
-3. **🌡️ Suhu Min/Maks Harian:** Menambahkan parameter `&daily=temperature_2m_max,temperature_2m_min&timezone=auto` untuk menampilkan rentang suhu terendah dan tertinggi hari ini.
-4. **🕘 Riwayat Pencarian (5 Kota Terakhir):** Menyimpan maksimal 5 kota terakhir yang berhasil dicari dalam bentuk *chip* interaktif yang dapat di-tap untuk mencari ulang secara instan.
-5. **🔄 Tombol Perbarui & 🎨 Background Dinamis:** Tombol **"Perbarui Cuaca"** untuk me-*refresh* data kota yang sama tanpa mengetik ulang, serta latar belakang layar yang berubah otomatis mengikuti kondisi cuaca dan waktu (cerah, berawan, hujan, atau malam hari).
+## Cara Menjalankan Proyek
+1. **Clone repositori ini**
+   ```bash
+   git clone [https://github.com/BryanSL32/weather-finder.git]
+   ```
 
----
+2. **Masuk ke direktori proyek**
+   ```bash
+   cd weather-finder
+   ```
 
-## 🛠️ Konsep & Teknologi yang Digunakan
+3. **Instal dependensi**
+   ```bash
+   npm install
+   ```
 
-* **Framework:** React Native & Expo SDK 58
-* **React Hooks:** `useState` (6 state) & `useEffect` (dengan dependency array `[searchInput, refreshTrigger]`)
-* **Asynchronous JavaScript:** `fetch`, `async/await`, `try/catch/finally`, `AbortController`
-* **API Eksternal:** [Open-Meteo Geocoding & Weather Forecast API](https://open-meteo.com/)
+4. **Jalankan server Expo**
+   ```bash
+   npx expo start
+   ```
 
----
+5. **Buka aplikasi**
+   - Pindai kode QR menggunakan aplikasi **Expo Go** di perangkat Android atau iOS.
+   - Atau tekan `a` untuk membuka di emulator Android, `i` untuk simulator iOS, dan `w` untuk menjalankan di browser web.
 
+## Challenges & Solutions
+- **Tantangan 1: Spam request API setiap kali pengguna mengetik satu huruf**
+  - **Solusi:** Menerapkan teknik *debounce* `500ms` menggunakan `setTimeout` di dalam `useEffect` dan membersihkannya lewat fungsi *cleanup* (`clearTimeout`).
+
+- **Tantangan 2: Data cuaca dari pencarian lama menimpa hasil pencarian terbaru (*race condition*)**
+  - **Solusi:** Menggunakan `AbortController` (`signal: controller.signal`) dan memanggil `controller.abort()` di *cleanup function* setiap kali input berubah, serta mengabaikan error bertipe `AbortError`.
+
+- **Tantangan 3: Riwayat pencarian menampilkan duplikat kota**
+  - **Solusi:** Memfilter array `history` secara *case-insensitive* sebelum menambahkan kota baru di urutan paling depan, lalu membatasinya maksimal 5 item menggunakan `.slice(0, 5)`.
+
+## Screenshot dari Handphone
+<img width="280" alt="tp20 1" src="https://github.com/user-attachments/assets/c7f66666-e9d0-40c2-9c78-7370f99e3088" />
+<img width="280" alt="tp20" src="https://github.com/user-attachments/assets/40d716f0-b0d1-472e-a0a0-3e2d812e57b3" />
